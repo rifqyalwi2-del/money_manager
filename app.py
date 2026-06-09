@@ -112,6 +112,18 @@ with st.sidebar:
         for ch in active_ch:
             st.caption(f"{'🟢' if ch['id'] in joined else '⚪'} {ch['hashtag']}")
     st.divider()
+
+    # ── GSheets status + refresh
+    gs_enabled = st.session_state.get('_gsheets_enabled', False)
+    if gs_enabled:
+        st.caption('☁️ Google Sheets: Terhubung')
+        if st.button('🔄 Refresh Data', use_container_width=True, key='sidebar_refresh'):
+            from data.session_state import refresh_from_gsheets
+            refresh_from_gsheets()
+            st.rerun()
+    else:
+        st.caption('💾 Mode: Lokal (sesi ini saja)')
+
     st.caption(f"Diperbarui: {pd.Timestamp.now().strftime('%d %b %Y %H:%M')}")
 
 # ══════════════════════════════════════════════════════════

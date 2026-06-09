@@ -30,6 +30,13 @@ def get_spending_insights(df: pd.DataFrame) -> list[dict]:
     """
     insights = []
 
+    if df is None or df.empty:
+        return insights
+
+    # Pastikan date sudah datetime sebelum pakai .dt accessor
+    df = df.copy()
+    df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.dropna(subset=["date"])
     if df.empty:
         return insights
 
@@ -81,7 +88,7 @@ def get_spending_insights(df: pd.DataFrame) -> list[dict]:
             })
 
     # ── Kopi alert
-    kopi_df  = df[df["kategori"].str.contains("Kopi", na=False)]
+    kopi_df  = df[df["kategori"].str.contains("Kopi/Minuman", na=False)]
     kopi_amt = kopi_df["amount"].sum()
     kopi_cnt = len(kopi_df)
     if kopi_cnt >= 3:
@@ -94,7 +101,7 @@ def get_spending_insights(df: pd.DataFrame) -> list[dict]:
         })
 
     # ── Streaming overload
-    stream_df  = df[df["kategori"].str.contains("Streaming", na=False)]
+    stream_df  = df[df["kategori"].str.contains("Streaming|Gaming", na=False)]
     stream_amt = stream_df["amount"].sum()
     if stream_amt > 100_000:
         insights.append({
